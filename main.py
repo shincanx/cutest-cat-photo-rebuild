@@ -18,10 +18,11 @@ def main():
     picture = base64.b64decode(encoded, validate=True)
     if not picture.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("decoded bytes are not a PNG image")
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.png"
-    target.write_bytes(picture)
+    os.environ.setdefault("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(os.environ["MAKEFUN_OUTPUT_DIR"], exist_ok=True)
+    target = os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.png")
+    with open(target, "wb") as f:
+        f.write(picture)
     print(f"wrote {target} ({len(picture)} bytes)")
 
 
